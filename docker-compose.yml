@@ -1,0 +1,208 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # 基础设施服务
+  # ============================================
+
+  # Nacos 注册中心 & 配置中心
+  nacos:
+    image: nacos/nacos-server:v2.3.0
+    container_name: ai-interviewer-nacos
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+    environment:
+      - MODE=standalone
+      - PREFER_HOST_MODE=hostname
+      - JVM_XMS=256m
+      - JVM_XMX=512m
+    volumes:
+      - nacos_data:/home/nacos/data
+    networks:
+      - ai-interviewer-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai-interviewer-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ai_interviewer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - ai-interviewer-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: ai-interviewer-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - ai-interviewer-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MinIO 对象存储
+  minio:
+    image: minio/minio:latest
+    container_name: ai-interviewer-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin123
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - ai-interviewer-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # RocketMQ NameServer
+  rocketmq-nameserver:
+    image: apache/rocketmq:5.2.0
+    container_name: ai-interviewer-rocketmq-nameserver
+    ports:
+      - "9876:9876"
+    environment:
+      - JAVA_OPT_EXT=-Xms256m -Xmx256m
+    command: sh mqnamesrv
+    networks:
+      - ai-interviewer-net
+
+  # RocketMQ Broker
+  rocketmq-broker:
+    image: apache/rocketmq:5.2.0
+    container_name: ai-interviewer-rocketmq-broker
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    environment:
+      - JAVA_OPT_EXT=-Xms256m -Xmx512m
+      - NAMESRV_ADDR=rocketmq-nameserver:9876
+    command: sh mqbroker -n rocketmq-nameserver:9876 -c /home/rocketmq/rocketmq-5.2.0/conf/broker.conf
+    depends_on:
+      - rocketmq-nameserver
+    networks:
+      - ai-interviewer-net
+
+  # Sentinel Dashboard (可选)
+  sentinel:
+    image: bladex/sentinel-dashboard:latest
+    container_name: ai-interviewer-sentinel
+    ports:
+      - "8080:8858"
+    networks:
+      - ai-interviewer-net
+
+  # ============================================
+  # 应用服务 (开发环境使用本地启动，生产环境取消注释)
+  # ============================================
+
+  # Gateway 网关服务
+  # gateway:
+  #   build:
+  #     context: ./ai-interviewer-gateway
+  #     dockerfile: Dockerfile
+  #   container_name: ai-interviewer-gateway
+  #   ports:
+  #     - "9000:9000"
+  #   environment:
+  #     - NACOS_SERVER_ADDR=nacos:8848
+  #     - REDIS_HOST=redis
+  #     - JWT_SECRET=${JWT_SECRET:-your-256-bit-secret-key-for-jwt-signing-must-be-at-least-32-characters}
+  #   depends_on:
+  #     nacos:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - ai-interviewer-net
+
+  # User 用户服务
+  # user:
+  #   build:
+  #     context: ./ai-interviewer-user
+  #     dockerfile: Dockerfile
+  #   container_name: ai-interviewer-user
+  #   ports:
+  #     - "9001:9001"
+  #   environment:
+  #     - NACOS_SERVER_ADDR=nacos:8848
+  #     - DB_HOST=postgres
+  #     - DB_PORT=5432
+  #     - DB_NAME=ai_interviewer
+  #     - DB_USERNAME=postgres
+  #     - DB_PASSWORD=postgres
+  #     - REDIS_HOST=redis
+  #     - JWT_SECRET=${JWT_SECRET:-your-256-bit-secret-key-for-jwt-signing-must-be-at-least-32-characters}
+  #   depends_on:
+  #     nacos:
+  #       condition: service_healthy
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - ai-interviewer-net
+
+  # Interview 面试服务
+  # interview:
+  #   build:
+  #     context: ./ai-interviewer-interview
+  #     dockerfile: Dockerfile
+  #   container_name: ai-interviewer-interview
+  #   ports:
+  #     - "9003:9003"
+  #   environment:
+  #     - NACOS_SERVER_ADDR=nacos:8848
+  #     - DB_HOST=postgres
+  #     - REDIS_HOST=redis
+  #     - PYTHON_AI_BASE_URL=http://python-ai:8000
+  #     - ROCKETMQ_NAMESRV_ADDR=rocketmq-nameserver:9876
+  #   depends_on:
+  #     - nacos
+  #     - postgres
+  #     - redis
+  #     - rocketmq-broker
+  #   networks:
+  #     - ai-interviewer-net
+
+networks:
+  ai-interviewer-net:
+    driver: bridge
+
+volumes:
+  nacos_data:
+  postgres_data:
+  redis_data:
+  minio_data:
