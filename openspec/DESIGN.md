@@ -1,5 +1,30 @@
 # AI面试官后端 - 详细设计文档
 
+> **重要：项目路径速查**
+> ```
+> ~/python_project/my_ai_interviewer/
+> ├── ai_interviewer_backend/      ← 当前项目 (Spring Cloud Alibaba)
+> │   └── openspec/
+> │       ├── project.md           ← 项目上下文
+> │       ├── DESIGN.md            ← 本文档
+> │       └── TASKS.md             ← 任务清单
+> ├── ai_interviewer/              ← Python后端 (FastAPI + LangChain)
+> │   └── api/
+> │       ├── router.py            ← API路由定义
+│       │   ├── sse.py             ← SSE事件类型
+│       │   └── chat.py            ← 对话Schema
+│       └── services/
+│           └── orchestrator.py    ← 面试协调器
+> └── ai_interviewer_front/        ← Flutter前端 (iOS)
+>     └── lib/
+>         └── openspec/
+>             └── project.md       ← 前端项目规范
+> ```
+> **快速跳转**:
+> - 继续前端开发: `cd ~/python_project/my_ai_interviewer/ai_interviewer_front`
+> - 继续Python后端: `cd ~/python_project/my_ai_interviewer/ai_interviewer`
+> - 继续Spring后端: `cd ~/python_project/my_ai_interviewer/ai_interviewer_backend`
+
 ## 1. 系统架构
 
 ### 1.1 整体架构图
@@ -604,4 +629,70 @@ Kubernetes Cluster
     ├── RDS PostgreSQL
     ├── ElastiCache Redis
     └── OSS/S3
+```
+
+---
+
+## 7. 关键参考文件
+
+> 以下是实现本项目时需要参考的Python后端和前端项目的关键文件路径。
+
+### 7.1 Python后端关键文件
+
+| 文件路径 | 说明 | 用途 |
+|----------|------|------|
+| `~/python_project/my_ai_interviewer/ai_interviewer/api/router.py` | API路由定义 | 对齐API接口 |
+| `~/python_project/my_ai_interviewer/ai_interviewer/api/sse.py` | SSE事件类型 | SSE事件格式参考 |
+| `~/python_project/my_ai_interviewer/ai_interviewer/schemas/chat.py` | 数据Schema | DTO对齐 |
+| `~/python_project/my_ai_interviewer/ai_interviewer/services/orchestrator.py` | 面试协调器 | 面试流程逻辑 |
+| `~/python_project/my_ai_interviewer/ai_interviewer/services/database.py` | 数据库操作 | 数据模型参考 |
+
+### 7.2 Flutter前端关键文件
+
+| 文件路径 | 说明 | 用途 |
+|----------|------|------|
+| `~/python_project/my_ai_interviewer/ai_interviewer_front/lib/openspec/project.md` | 前端项目规范 | 了解前端架构 |
+| `lib/api/` | API调用封装 | 理解前端如何调用 |
+| `lib/models/` | 数据模型 | DTO对齐 |
+
+### 7.3 快速跳转命令
+
+```bash
+# 查看Python后端SSE接口定义
+cat ~/python_project/my_ai_interviewer/ai_interviewer/api/sse.py
+
+# 查看Python后端Schema
+cat ~/python_project/my_ai_interviewer/ai_interviewer/schemas/chat.py
+
+# 查看前端项目规范
+cat ~/python_project/my_ai_interviewer/ai_interviewer_front/lib/openspec/project.md
+
+# 打开前端项目继续开发
+cd ~/python_project/my_ai_interviewer/ai_interviewer_front
+
+# 打开Python后端继续开发
+cd ~/python_project/my_ai_interviewer/ai_interviewer
+```
+
+### 7.4 接口对接清单
+
+| Python后端接口 | Spring后端对应 | 说明 |
+|----------------|----------------|------|
+| `POST /interview/chat` | `POST /interviews/chat` | SSE对话接口 |
+| `POST /interview/resume` | `POST /interviews/{id}/resume` | 恢复面试 |
+| `POST /resume/parse` | `POST /resumes/{id}/parse` | 简历解析 |
+| `GET /interview/sessions` | `GET /interviews` | 会话列表 |
+| `GET /interview/sessions/incomplete` | `GET /interviews/incomplete` | 未完成会话 |
+| `DELETE /interview/sessions/{id}` | `DELETE /interviews/{id}` | 取消面试 |
+
+### 7.5 数据流速查
+
+```
+用户输入 → Flutter前端 → Spring Gateway → Interview Service → Python FastAPI
+              ↓                   ↓
+         保存本地状态      JWT认证/X-User-Id
+              ↓
+         显示SSE流式响应   ← ← ← ← ← ← ← ← ← ← ← ← ← ← ←
+                                          ↑
+                                     SSE代理透传
 ```

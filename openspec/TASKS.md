@@ -1,5 +1,28 @@
 # AI面试官后端 - 任务清单
 
+> **项目路径速查**
+> ```
+> ~/python_project/my_ai_interviewer/
+> ├── ai_interviewer_backend/      ← 当前项目 (Spring Cloud Alibaba)
+> │   └── openspec/
+> │       ├── project.md           ← 项目上下文
+> │       ├── DESIGN.md            ← 详细设计
+> │       └── TASKS.md             ← 本文档
+> ├── ai_interviewer/              ← Python后端 (FastAPI + LangChain)
+> │   └── api/
+> │       ├── router.py            ← API路由
+> │       ├── sse.py               ← SSE事件类型
+> │       └── chat.py              ← 对话Schema
+> └── ai_interviewer_front/        ← Flutter前端 (iOS)
+>     └── lib/
+>         └── openspec/
+>             └── project.md       ← 前端规范
+> ```
+> **相关项目**:
+> - 前端开发: `cd ~/python_project/my_ai_interviewer/ai_interviewer_front`
+> - Python后端: `cd ~/python_project/my_ai_interviewer/ai_interviewer`
+> - Spring后端: `cd ~/python_project/my_ai_interviewer/ai_interviewer_backend`
+
 ## 项目进度概览
 
 | 阶段 | 状态 | 完成度 |
