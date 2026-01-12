@@ -1,0 +1,48 @@
+server:
+  port: 9002
+
+spring:
+  application:
+    name: ai-interviewer-resume
+  config:
+    import: optional:nacos:ai-interviewer-resume.yaml
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+# MinIO配置
+minio:
+  endpoint: http://localhost:9000
+  access-key: minioadmin
+  secret-key: minioadmin123
+  bucket: ai-interviewer
+  connect-timeout: 5000
+  read-timeout: 30000
+
+# Python AI服务配置
+python-ai:
+  base-url: http://localhost:8000
+
+# 日志配置
+logging:
+  level:
+    com.aiinterviewer: DEBUG
+    io.minio: INFO
+
+# Actuator配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized

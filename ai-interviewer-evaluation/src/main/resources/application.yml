@@ -1,0 +1,22 @@
+server:
+  port: 9005
+
+spring:
+  application:
+    name: ai-interviewer-evaluation
+  config:
+    import: optional:nacos:ai-interviewer-evaluation.yaml
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+logging:
+  level:
+    com.aiinterviewer: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

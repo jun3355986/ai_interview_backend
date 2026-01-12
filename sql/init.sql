@@ -65,29 +65,34 @@ CREATE TABLE IF NOT EXISTS t_oauth_binding (
 CREATE TABLE IF NOT EXISTS t_resume (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES t_user(id),
-    title VARCHAR(100) NOT NULL,        -- 简历标题
-    file_path VARCHAR(500),             -- MinIO存储路径
-    file_name VARCHAR(255),             -- 原始文件名
-    file_type VARCHAR(20),              -- pdf, docx, jpg
-    file_size BIGINT,                   -- 文件大小(bytes)
-    parsed_content TEXT,                -- 解析后的文本内容
-    structured_data JSONB,              -- 结构化数据(JSON)
-    parse_status SMALLINT DEFAULT 0,    -- 0:待解析 1:解析中 2:已解析 3:解析失败
-    is_default BOOLEAN DEFAULT FALSE,   -- 是否默认简历
-    version INT DEFAULT 1,              -- 版本号
+    file_name VARCHAR(255) NOT NULL,        -- 存储文件名(UUID)
+    original_file_name VARCHAR(255),        -- 原始文件名
+    file_path VARCHAR(500),                 -- MinIO存储路径
+    file_size BIGINT,                       -- 文件大小(bytes)
+    content_type VARCHAR(100),              -- 文件MIME类型
+    parsed_content JSONB,                   -- 解析后的结构化内容
+    raw_text TEXT,                          -- 原始文本内容(用于搜索)
+    parse_status SMALLINT DEFAULT 0,        -- 0:未解析 1:解析中 2:解析成功 3:解析失败
+    parse_error TEXT,                       -- 解析失败原因
+    is_default BOOLEAN DEFAULT FALSE,       -- 是否默认简历
+    version_count INT DEFAULT 1,            -- 版本数量
+    parsed_at TIMESTAMP,                    -- 解析完成时间
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 简历版本历史表
 CREATE TABLE IF NOT EXISTS t_resume_version (
     id BIGSERIAL PRIMARY KEY,
-    resume_id BIGINT NOT NULL REFERENCES t_resume(id),
-    version INT NOT NULL,
-    file_path VARCHAR(500),
-    parsed_content TEXT,
-    structured_data JSONB,
+    resume_id BIGINT NOT NULL REFERENCES t_resume(id) ON DELETE CASCADE,
+    version INT NOT NULL,                   -- 版本号
+    file_path VARCHAR(500),                 -- 文件路径
+    file_name VARCHAR(255),                 -- 文件名
+    file_size BIGINT,                       -- 文件大小
+    parsed_content JSONB,                   -- 解析内容快照
+    operation_type VARCHAR(20),             -- UPLOAD, UPDATE, REPARSE
+    operator_id BIGINT,                     -- 操作人ID
+    remark TEXT,                            -- 备注
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

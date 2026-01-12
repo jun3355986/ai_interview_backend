@@ -1,0 +1,22 @@
+server:
+  port: 9004
+
+spring:
+  application:
+    name: ai-interviewer-job
+  config:
+    import: optional:nacos:ai-interviewer-job.yaml
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+logging:
+  level:
+    com.aiinterviewer: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

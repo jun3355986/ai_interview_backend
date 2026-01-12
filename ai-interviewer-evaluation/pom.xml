@@ -24,6 +24,10 @@
             <groupId>com.aiinterviewer</groupId>
             <artifactId>ai-interviewer-api</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.aiinterviewer</groupId>
+            <artifactId>ai-interviewer-interview</artifactId>
+        </dependency>
 
         <!-- Spring Web -->
         <dependency>

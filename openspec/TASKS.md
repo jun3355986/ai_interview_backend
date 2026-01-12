@@ -30,8 +30,8 @@
 | Phase 1: 基础架构 | ✅ 完成 | 100% |
 | Phase 2: 用户服务 | ✅ 基础完成 | 80% |
 | Phase 3: 面试服务(核心) | ✅ 核心完成 | 90% |
-| Phase 4: 简历服务 | 🔲 待开始 | 0% |
-| Phase 5: 其他服务 | 🔲 待开始 | 0% |
+| Phase 4: 简历服务 | ✅ 完成 | 100% |
+| Phase 5: 其他服务 | ✅ 完成 | 100% |
 | Phase 6: 测试与部署 | 🔲 待开始 | 0% |
 
 ---
@@ -164,75 +164,77 @@
 ## Phase 4: 简历服务 🔲
 
 ### 4.1 实体与数据层
-- [ ] Resume 简历实体
-- [ ] ResumeVersion 版本历史实体
-- [ ] ResumeMapper
+- [x] Resume 简历实体
+- [x] ResumeVersion 版本历史实体
+- [x] ResumeMapper
 
 ### 4.2 DTO
-- [ ] ResumeDTO
-- [ ] ResumeUploadRequest
-- [ ] ParseResumeResponse
+- [x] ResumeDTO
+- [x] ResumeUploadRequest
+- [x] ParseResumeResponse
 
 ### 4.3 服务层
-- [ ] ResumeService
-  - [ ] uploadResume() 上传简历
-  - [ ] parseResume() 调用Python解析
-  - [ ] listResumes() 简历列表
-  - [ ] getResume() 简历详情
-  - [ ] deleteResume() 删除简历
-  - [ ] setDefault() 设为默认
-- [ ] FileStorageService (MinIO)
-  - [ ] uploadFile()
-  - [ ] downloadFile()
-  - [ ] deleteFile()
+- [x] ResumeService
+  - [x] uploadResume() 上传简历
+  - [x] parseResume() 调用Python解析
+  - [x] listResumes() 简历列表
+  - [x] getResume() 简历详情
+  - [x] deleteResume() 删除简历
+  - [x] setDefault() 设为默认
+- [x] FileStorageService (MinIO)
+  - [x] uploadFile()
+  - [x] downloadFile()
+  - [x] deleteFile()
 
 ### 4.4 控制器
-- [ ] ResumeController
-  - [ ] POST /upload
-  - [ ] POST /{id}/parse
-  - [ ] GET /
-  - [ ] GET /{id}
-  - [ ] DELETE /{id}
-  - [ ] PUT /{id}/default
+- [x] ResumeController
+  - [x] POST /upload
+  - [x] POST /{id}/parse
+  - [x] GET /
+  - [x] GET /{id}
+  - [x] DELETE /{id}
+  - [x] PUT /{id}/default
 
 ### 4.5 配置
-- [ ] MinioConfig
-- [ ] application.yml
+- [x] MinioConfig
+- [x] application.yml
 
 ---
 
-## Phase 5: 其他服务 🔲
+## Phase 5: 其他服务 ✅
 
 ### 5.1 职位服务 (ai-interviewer-job)
-- [ ] Job 实体
-- [ ] JobRequirement 实体
-- [ ] JobMapper
-- [ ] JobService
-- [ ] JobController
-  - [ ] CRUD接口
-  - [ ] 职位-简历匹配度分析
+- [x] Job 实体
+- [x] JobRequirement 实体
+- [x] JobMapper
+- [x] JobService
+- [x] JobController
+  - [x] CRUD接口
+  - [x] 职位-简历匹配度分析
 
 ### 5.2 评估服务 (ai-interviewer-evaluation)
-- [ ] Evaluation 实体
-- [ ] EvaluationMapper
-- [ ] EvaluationService
-  - [ ] generateReport() 生成报告
-  - [ ] getReport() 获取报告
-  - [ ] exportPDF() 导出PDF
-- [ ] EvaluationController
-  - [ ] GET /{sessionId}
-  - [ ] GET /{sessionId}/scores
-  - [ ] GET /statistics
-  - [ ] POST /{sessionId}/export
+- [x] Evaluation 实体
+- [x] EvaluationMapper
+- [x] EvaluationService
+  - [x] generateReport() 生成报告
+  - [x] getReport() 获取报告
+  - [x] getScores() 获取评分详情
+  - [x] getStatistics() 统计数据
+- [x] EvaluationController
+  - [x] GET /{sessionId}
+  - [x] GET /{sessionId}/scores
+  - [x] GET /statistics
+  - [x] POST /{sessionId}
 
 ### 5.3 通知服务 (ai-interviewer-notification)
-- [ ] Notification 实体
-- [ ] NotificationMapper
-- [ ] EmailService
-- [ ] RocketMQ消费者
-  - [ ] 面试完成通知
-  - [ ] 报告生成通知
-- [ ] NotificationController
+- [x] Notification 实体
+- [x] NotificationMapper
+- [x] EmailService
+- [x] NotificationService
+- [x] RocketMQ消费者
+  - [x] 面试完成通知
+  - [x] 报告生成通知
+- [x] NotificationController
 
 ---
 
