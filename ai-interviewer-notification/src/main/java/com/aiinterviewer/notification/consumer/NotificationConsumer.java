@@ -3,15 +3,17 @@ package com.aiinterviewer.notification.consumer;
 import com.aiinterviewer.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cloud.stream.annotation.StreamListener;
-import org.springframework.messaging.handler.annotation.Payload;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.function.Consumer;
 
 /**
- * RocketMQ消息消费者
+ * RocketMQ消息消费者 (函数式风格)
+ * 注意: RocketMQ 暂时禁用，此类仅作为占位
  */
 @Slf4j
-@Component
+@Configuration
 @RequiredArgsConstructor
 public class NotificationConsumer {
 
@@ -20,27 +22,31 @@ public class NotificationConsumer {
     /**
      * 监听面试完成事件
      */
-    @StreamListener("interview-completed")
-    public void handleInterviewCompleted(InterviewCompletedMessage message) {
-        log.info("收到面试完成事件: sessionId={}", message.getSessionId());
-        notificationService.notifyInterviewCompleted(
-                message.getUserId(),
-                message.getSessionId(),
-                message.getJobTitle()
-        );
+    @Bean
+    public Consumer<InterviewCompletedMessage> interviewCompleted() {
+        return message -> {
+            log.info("收到面试完成事件: sessionId={}", message.getSessionId());
+            notificationService.notifyInterviewCompleted(
+                    message.getUserId(),
+                    message.getSessionId(),
+                    message.getJobTitle()
+            );
+        };
     }
 
     /**
      * 监听报告生成事件
      */
-    @StreamListener("report-ready")
-    public void handleReportReady(ReportReadyMessage message) {
-        log.info("收到报告生成事件: sessionId={}, score={}", message.getSessionId(), message.getScore());
-        notificationService.notifyReportReady(
-                message.getUserId(),
-                message.getSessionId(),
-                message.getScore()
-        );
+    @Bean
+    public Consumer<ReportReadyMessage> reportReady() {
+        return message -> {
+            log.info("收到报告生成事件: sessionId={}, score={}", message.getSessionId(), message.getScore());
+            notificationService.notifyReportReady(
+                    message.getUserId(),
+                    message.getSessionId(),
+                    message.getScore()
+            );
+        };
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.aiinterviewer.resume.service;
 
 import com.aiinterviewer.common.exception.BusinessException;
+import com.aiinterviewer.resume.config.MinioConfig;
 import io.minio.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -168,7 +169,7 @@ public class FileStorageService {
                     .size(stat.size())
                     .contentType(stat.contentType())
                     .etag(stat.etag())
-                    .lastModified(stat.lastModified())
+                    .lastModified(stat.lastModified().toLocalDateTime())
                     .build();
         } catch (Exception e) {
             log.error("获取文件信息失败: {}", filePath, e);

@@ -16,7 +16,7 @@ import java.util.List;
  */
 @Tag(name = "职位管理", description = "职位CRUD和匹配分析接口")
 @RestController
-@RequestMapping("/api/v1/jobs")
+@RequestMapping("/jobs")
 @RequiredArgsConstructor
 public class JobController {
 
@@ -47,8 +47,8 @@ public class JobController {
     @Operation(summary = "更新职位")
     @PutMapping("/{id}")
     public Result<JobDTO> updateJob(@PathVariable("id") Long jobId,
-                                     @RequestBody JobRequest request,
-                                     HttpServletRequest req) {
+            @RequestBody JobRequest request,
+            HttpServletRequest req) {
         Long userId = getCurrentUserId(req);
         JobDTO job = jobService.updateJob(jobId, userId, request);
         return Result.success(job);
@@ -123,7 +123,7 @@ public class JobController {
     @Operation(summary = "匹配度分析")
     @PostMapping("/{id}/match")
     public Result<MatchAnalysisResponse> analyzeMatch(@PathVariable("id") Long jobId,
-                                                       @RequestBody MatchAnalysisRequest request) {
+            @RequestBody MatchAnalysisRequest request) {
         MatchAnalysisResponse response = jobService.analyzeMatch(jobId, request.getResumeContent());
         return Result.success(response);
     }

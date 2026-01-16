@@ -1,6 +1,7 @@
 package com.aiinterviewer.gateway.filter;
 
 import com.aiinterviewer.common.util.JwtUtils;
+import com.aiinterviewer.gateway.config.AuthProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
@@ -35,6 +36,7 @@ import java.util.Map;
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     private final ObjectMapper objectMapper;
+    private final AuthProperties authProperties;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
     @Value("${jwt.secret}")
@@ -45,9 +47,6 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpiration;
-
-    @Value("${gateway.white-list}")
-    private List<String> whiteList;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -95,7 +94,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     }
 
     private boolean isWhiteListed(String path) {
-        return whiteList.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
+        return authProperties.getWhiteList().stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
     }
 
     private String extractToken(ServerHttpRequest request) {

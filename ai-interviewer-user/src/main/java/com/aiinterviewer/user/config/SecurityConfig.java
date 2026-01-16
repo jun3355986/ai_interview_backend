@@ -19,14 +19,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // 禁用CSRF（API服务不需要）
-            .csrf(AbstractHttpConfigurer::disable)
-            // 无状态会话
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // 所有请求放行（由Gateway统一认证）
-            .authorizeHttpRequests(auth -> auth
-                .anyRequest().permitAll());
+                // 禁用CSRF（API服务不需要）
+                .csrf(AbstractHttpConfigurer::disable)
+                // 无状态会话
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // 所有请求放行（由Gateway统一认证）
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().permitAll());
 
         return http.build();
     }

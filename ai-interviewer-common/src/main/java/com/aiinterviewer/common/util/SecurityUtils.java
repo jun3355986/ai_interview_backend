@@ -2,6 +2,7 @@ package com.aiinterviewer.common.util;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import lombok.extern.slf4j.Slf4j;
 
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -9,6 +10,7 @@ import java.util.Base64;
 /**
  * 安全工具类
  */
+@Slf4j
 public class SecurityUtils {
 
     private static final PasswordEncoder PASSWORD_ENCODER = new BCryptPasswordEncoder();
@@ -25,7 +27,8 @@ public class SecurityUtils {
      * 密码验证
      */
     public static boolean matchPassword(String rawPassword, String encodedPassword) {
-        return PASSWORD_ENCODER.matches(rawPassword, encodedPassword);
+        log.info("密码验证: rawPassword={}, encodedPassword={}", rawPassword, encodedPassword);
+        return PASSWORD_ENCODER.matches(encryptPassword(rawPassword), encodedPassword);
     }
 
     /**

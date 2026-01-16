@@ -8,11 +8,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 /**
  * 认证控制器
  */
+@Slf4j
 @Tag(name = "认证管理", description = "用户登录、注册、Token管理")
 @RestController
 @RequestMapping("/auth")
@@ -26,8 +28,16 @@ public class AuthController {
     public Result<LoginResponse> login(@Valid @RequestBody LoginRequest request,
                                        HttpServletRequest httpRequest) {
         String clientIp = getClientIp(httpRequest);
-        LoginResponse response = authService.login(request, clientIp);
-        return Result.success(response);
+        log.info("[登录] 用户名: {}, 客户端IP: {}", request.getUsername(), clientIp);
+
+        try {
+            LoginResponse response = authService.login(request, clientIp);
+            log.info("[登录] 成功 - 用户名: {}, 用户ID: {}", request.getUsername(), response.getUser().getId());
+            return Result.success(response);
+        } catch (Exception e) {
+            log.error("[登录] 失败 - 用户名: {}, 错误: {}", request.getUsername(), e.getMessage(), e);
+            throw e;
+        }
     }
 
     @Operation(summary = "用户注册")

@@ -94,6 +94,16 @@
                 <artifactId>ai-interviewer-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.aiinterviewer</groupId>
+                <artifactId>ai-interviewer-user</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aiinterviewer</groupId>
+                <artifactId>ai-interviewer-interview</artifactId>
+                <version>${project.version}</version>
+            </dependency>
 
             <!-- PostgreSQL -->
             <dependency>

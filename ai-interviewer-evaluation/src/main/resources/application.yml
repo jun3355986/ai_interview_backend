@@ -1,5 +1,6 @@
 server:
   port: 9005
+  forward-headers-strategy: framework
 
 spring:
   application:
@@ -20,3 +21,11 @@ management:
     web:
       exposure:
         include: health,info
+
+# OpenAPI配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  use-forwarded-headers: true
