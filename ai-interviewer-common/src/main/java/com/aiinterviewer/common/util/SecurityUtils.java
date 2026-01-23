@@ -28,7 +28,7 @@ public class SecurityUtils {
      */
     public static boolean matchPassword(String rawPassword, String encodedPassword) {
         log.info("密码验证: rawPassword={}, encodedPassword={}", rawPassword, encodedPassword);
-        return PASSWORD_ENCODER.matches(encryptPassword(rawPassword), encodedPassword);
+        return PASSWORD_ENCODER.matches(rawPassword, encodedPassword);
     }
 
     /**

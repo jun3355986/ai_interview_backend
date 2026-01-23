@@ -17,7 +17,7 @@ import java.util.List;
  */
 @Tag(name = "通知管理", description = "通知相关接口")
 @RestController
-@RequestMapping("/api/v1/notifications")
+@RequestMapping("/notifications")
 @RequiredArgsConstructor
 public class NotificationController {
 

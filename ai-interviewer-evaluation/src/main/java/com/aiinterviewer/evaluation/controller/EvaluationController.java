@@ -18,7 +18,7 @@ import java.util.List;
  */
 @Tag(name = "评估报告", description = "面试评估报告相关接口")
 @RestController
-@RequestMapping("/api/v1/evaluations")
+@RequestMapping("/evaluations")
 @RequiredArgsConstructor
 public class EvaluationController {
 
@@ -38,7 +38,7 @@ public class EvaluationController {
     @Operation(summary = "生成评估报告")
     @PostMapping("/{sessionId}")
     public Result<EvaluationDTO> generateReport(@PathVariable("sessionId") String sessionId,
-                                                 HttpServletRequest request) {
+            HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         EvaluationDTO report = evaluationService.generateReport(sessionId, userId, null);
         return Result.success(report);
@@ -50,7 +50,7 @@ public class EvaluationController {
     @Operation(summary = "获取评估报告")
     @GetMapping("/{sessionId}")
     public Result<EvaluationDTO> getReport(@PathVariable("sessionId") String sessionId,
-                                            HttpServletRequest request) {
+            HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         EvaluationDTO report = evaluationService.getReport(sessionId, userId);
         return Result.success(report);
@@ -73,7 +73,7 @@ public class EvaluationController {
     @Operation(summary = "获取评分详情")
     @GetMapping("/{sessionId}/scores")
     public Result<List<ScoreDTO>> getScores(@PathVariable("sessionId") String sessionId,
-                                             HttpServletRequest request) {
+            HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         List<ScoreDTO> scores = evaluationService.getScores(sessionId, userId);
         return Result.success(scores);

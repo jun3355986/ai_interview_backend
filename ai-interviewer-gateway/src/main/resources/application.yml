@@ -25,14 +25,6 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes:
-        # 用户服务 Swagger
-        - id: user-service-swagger
-          uri: lb://ai-interviewer-user
-          predicates:
-            - Path=/api/v1/users/v3/api-docs
-          filters:
-            - RewritePath=/api/v1/users/v3/api-docs, /v3/api-docs
-
         # 用户服务路由
         - id: user-service
           uri: lb://ai-interviewer-user
@@ -46,14 +38,6 @@ spring:
                 redis-rate-limiter.burstCapacity: 20
                 key-resolver: "#{@ipKeyResolver}"
 
-        # 简历服务 Swagger
-        - id: resume-service-swagger
-          uri: lb://ai-interviewer-resume
-          predicates:
-            - Path=/api/v1/resumes/v3/api-docs
-          filters:
-            - RewritePath=/api/v1/resumes/v3/api-docs, /v3/api-docs
-
         # 简历服务路由
         - id: resume-service
           uri: lb://ai-interviewer-resume
@@ -61,14 +45,6 @@ spring:
             - Path=/api/v1/resumes/**
           filters:
             - StripPrefix=2
-
-        # 面试服务 Swagger
-        - id: interview-service-swagger
-          uri: lb://ai-interviewer-interview
-          predicates:
-            - Path=/api/v1/interviews/v3/api-docs
-          filters:
-            - RewritePath=/api/v1/interviews/v3/api-docs, /v3/api-docs
 
         # 面试服务路由(支持SSE)
         - id: interview-service
@@ -80,14 +56,6 @@ spring:
           metadata:
             response-timeout: 600000  # 10分钟，SSE长连接
 
-        # 职位服务 Swagger
-        - id: job-service-swagger
-          uri: lb://ai-interviewer-job
-          predicates:
-            - Path=/api/v1/jobs/v3/api-docs
-          filters:
-            - RewritePath=/api/v1/jobs/v3/api-docs, /v3/api-docs
-
         # 职位服务路由
         - id: job-service
           uri: lb://ai-interviewer-job
@@ -96,14 +64,6 @@ spring:
           filters:
             - StripPrefix=2
 
-        # 评估服务 Swagger
-        - id: evaluation-service-swagger
-          uri: lb://ai-interviewer-evaluation
-          predicates:
-            - Path=/api/v1/evaluations/v3/api-docs
-          filters:
-            - RewritePath=/api/v1/evaluations/v3/api-docs, /v3/api-docs
-
         # 评估服务路由
         - id: evaluation-service
           uri: lb://ai-interviewer-evaluation
@@ -111,14 +71,6 @@ spring:
             - Path=/api/v1/evaluations/**
           filters:
             - StripPrefix=2
-
-        # 通知服务 Swagger
-        - id: notification-service-swagger
-          uri: lb://ai-interviewer-notification
-          predicates:
-            - Path=/api/v1/notifications/v3/api-docs
-          filters:
-            - RewritePath=/api/v1/notifications/v3/api-docs, /v3/api-docs
 
         # 通知服务路由
         - id: notification-service
@@ -158,26 +110,43 @@ spring:
           max-idle: 8
           min-idle: 2
 
-# SpringDoc 聚合配置 (注意：这是顶层节点，不在 spring 下)
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
+# Knife4j Gateway 聚合配置
+knife4j:
+  gateway:
     enabled: true
-    urls:
+    # 使用手动配置模式，避免与现有路由冲突
+    strategy: manual
+    routes:
       - name: 用户管理服务
-        url: /api/v1/users/v3/api-docs
+        service-name: ai-interviewer-user
+        url: /ai-interviewer-user/v3/api-docs
+        context-path: /api/v1
+        order: 1
       - name: 简历管理服务
-        url: /api/v1/resumes/v3/api-docs
+        service-name: ai-interviewer-resume
+        url: /ai-interviewer-resume/v3/api-docs
+        context-path: /api/v1
+        order: 2
       - name: 面试管理服务
-        url: /api/v1/interviews/v3/api-docs
+        service-name: ai-interviewer-interview
+        url: /ai-interviewer-interview/v3/api-docs
+        context-path: /api/v1
+        order: 3
       - name: 职位管理服务
-        url: /api/v1/jobs/v3/api-docs
+        service-name: ai-interviewer-job
+        url: /ai-interviewer-job/v3/api-docs
+        context-path: /api/v1
+        order: 4
       - name: 评估分析服务
-        url: /api/v1/evaluations/v3/api-docs
+        service-name: ai-interviewer-evaluation
+        url: /ai-interviewer-evaluation/v3/api-docs
+        context-path: /api/v1
+        order: 5
       - name: 通知推送服务
-        url: /api/v1/notifications/v3/api-docs
-  api-docs:
-    enabled: true
+        service-name: ai-interviewer-notification
+        url: /ai-interviewer-notification/v3/api-docs
+        context-path: /api/v1
+        order: 6
 
 # JWT配置
 jwt:
@@ -194,10 +163,15 @@ gateway:
     - /api/v1/auth/oauth/**
     - /api/v1/**/v3/api-docs
     - /actuator/**
+    # Knife4j 文档相关
+    - /doc.html
     - /swagger-ui.html
     - /swagger-ui/**
     - /v3/api-docs/**
     - /webjars/**
+    # 服务发现路由 - 用于Knife4j获取各服务的api-docs
+    - /ai-interviewer-*/v3/api-docs
+    - /ai-interviewer-*/v3/api-docs/**
 
 # Sentinel配置
 spring.cloud.sentinel:

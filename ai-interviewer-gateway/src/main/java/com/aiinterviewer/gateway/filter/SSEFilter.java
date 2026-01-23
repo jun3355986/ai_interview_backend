@@ -33,7 +33,8 @@ public class SSEFilter implements GlobalFilter, Ordered {
 
             // 设置SSE响应头
             HttpHeaders headers = response.getHeaders();
-            headers.setContentType(MediaType.TEXT_EVENT_STREAM);
+            // 不强制设置Content-Type，由后端服务决定（避免报错时返回JSON但Header是EventStream）
+            // headers.setContentType(MediaType.TEXT_EVENT_STREAM);
             headers.setCacheControl("no-cache");
             headers.set("Connection", "keep-alive");
             headers.set("X-Accel-Buffering", "no"); // 禁用Nginx缓冲

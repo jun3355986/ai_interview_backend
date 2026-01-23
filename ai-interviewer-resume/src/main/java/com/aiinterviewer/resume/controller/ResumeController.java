@@ -22,7 +22,7 @@ import java.util.List;
  */
 @Tag(name = "简历管理", description = "简历上传、解析、查询等接口")
 @RestController
-@RequestMapping("/api/v1/resumes")
+@RequestMapping("/resumes")
 @RequiredArgsConstructor
 public class ResumeController {
 
